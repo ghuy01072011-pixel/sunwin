@@ -1,4 +1,5 @@
 import { readFile, writeFile, appendFile, mkdir, rename, chmod } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -22,6 +23,23 @@ try {
 // ============================================================================
 const SUNWIN_DEFAULT_USERNAME = 'thandonghuydaixu';
 const SUNWIN_DEFAULT_PASSWORD = 'GiaHuy2011@';
+
+function resolveChromiumExecutable(explicitPath) {
+  const candidates = [
+    explicitPath,
+    process.env.SUNWIN_CHROMIUM_PATH,
+    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+  ].filter(Boolean);
+
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return undefined;
+}
 
 // ============================================================================
 // 1. REDACT
@@ -52,10 +70,16 @@ export function redact(value, key = '') {
 // ============================================================================
 // 2. HTTP & SESSION
 // ============================================================================
-const dispatcher = new EnvHttpProxyAgent();
+let dispatcher;
+try {
+  dispatcher = new EnvHttpProxyAgent();
+} catch {
+  dispatcher = undefined;
+}
+
 export async function getJson(url, { token, headers = {}, method = 'GET', body, signal, timeoutMs = 20000 } = {}) {
   const response = await fetch(url, {
-    dispatcher,
+    ...(dispatcher ? { dispatcher } : {}),
     method,
     signal: signal || AbortSignal.timeout(timeoutMs),
     headers: {
@@ -148,12 +172,22 @@ export async function browserLogin({
 } = {}) {
   if (!username || !password) throw new Error('Set SUNWIN_USERNAME and SUNWIN_PASSWORD locally, or provide a session file.');
   const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
-  const browser = await chromium.launch({
-    headless: !headed,
-    ...(executablePath ? { executablePath } : {}),
-    ...(proxy ? { proxy: { server: proxy } } : {}),
-    args: ['--disable-dev-shm-usage'],
-  });
+  const resolvedExecutablePath = resolveChromiumExecutable(executablePath);
+
+  let browser;
+  try {
+    browser = await chromium.launch({
+      headless: !headed,
+      ...(resolvedExecutablePath ? { executablePath: resolvedExecutablePath } : {}),
+      ...(proxy ? { proxy: { server: proxy } } : {}),
+      args: ['--disable-dev-shm-usage', '--no-sandbox', '--disable-setuid-sandbox'],
+    });
+  } catch (launchError) {
+    throw new Error(
+      `Không mở được Chromium (${launchError.message}). Hãy chạy "npx playwright install chromium" hoặc đặt biến môi trường SUNWIN_CHROMIUM_PATH trỏ tới file thực thi Chromium/Chrome.`
+    );
+  }
+
   let authentication, session, page, completed = false;
   try {
     page = await browser.newPage({ viewport: { width: 1365, height: 768 } });
@@ -207,7 +241,7 @@ export async function browserLogin({
     }
     throw error;
   } finally {
-    if (!completed || !keepBrowser) await browser.close();
+    if (browser && (!completed || !keepBrowser)) await browser.close().catch(() => {});
   }
 }
 
@@ -283,51 +317,36 @@ export const games = [
   { key: 'sicbo-md5', name: 'Sicbo MD5 / Tài Phú', gameId: 407, adapter: 'sicbo', snapshotCommands: [], resultCommands: [] },
 ];
 
-// Map endpoint ngắn gọn (/api/<alias>) sang key chuẩn của từng game
 export const GAME_ALIASES = {
-  // Tài xỉu / Sunwin chính
   'sunwin': 'tai-xiu',
   'taixiu': 'tai-xiu',
   'tai-xiu': 'tai-xiu',
-  // Tài xỉu Live
   'taixiulive': 'tai-xiu-live',
   'tai-xiu-live': 'tai-xiu-live',
-  // Sicbo MD5
   'sicbosun': 'sicbo-md5',
   'sicbo': 'sicbo-md5',
   'sicbomd5': 'sicbo-md5',
   'sicbo-md5': 'sicbo-md5',
-  // Sun Phụng
   'sunphung': 'sun-phung',
   'sun-phung': 'sun-phung',
-  // Sun Lân
   'sunlan': 'sun-lan',
   'sun-lan': 'sun-lan',
-  // Sun Rồng
   'sunrong': 'sun-rong',
   'sun-rong': 'sun-rong',
-  // Sun Rồng Hổ
   'sunrongho': 'sun-rong-ho',
   'sun-rong-ho': 'sun-rong-ho',
-  // Xóc Đĩa Live
   'xocdialive': 'xoc-dia-live',
   'xoc-dia-live': 'xoc-dia-live',
-  // Xóc Đĩa Tứ Linh
   'xocdiatulinh': 'xoc-dia-tu-linh',
   'xoc-dia-tu-linh': 'xoc-dia-tu-linh',
-  // Bầu Cua Lộc Thú
   'baucualocthu': 'bau-cua-loc-thu',
   'bau-cua-loc-thu': 'bau-cua-loc-thu',
-  // Bầu Cua
   'baucua': 'bau-cua',
   'bau-cua': 'bau-cua',
-  // Sun Thể Thao
   'sunthethao': 'sun-the-thao',
   'sun-the-thao': 'sun-the-thao',
-  // Volta & VoltaS
   'volta': 'volta',
   'voltas': 'voltas',
-  // Đá Gà
   'daga': 'da-ga',
   'da-ga': 'da-ga',
 };
@@ -945,7 +964,6 @@ export class SicboClient {
 // 9. HTTP API SERVER (/api/<game> → JSON PHIÊN MỚI NHẤT CỦA GAME ĐÓ)
 // ============================================================================
 function pickLatestSession(state) {
-  // Ưu tiên: sự kiện live mới nhất → snapshot → kết quả gần nhất
   const current = state.latest || state.snapshot || null;
   const latestResult = state.results.length > 0 ? state.results[state.results.length - 1] : null;
   const session = current || latestResult || null;
@@ -995,12 +1013,10 @@ export function createApi(store, { host = '127.0.0.1', port = 3000 } = {}) {
     const url = new URL(request.url, 'http://localhost');
     const parts = url.pathname.split('/').filter(Boolean);
 
-    // Health check
     if (url.pathname === '/health') {
       return send(200, { games: store.list(), storageError: store.error?.message || null });
     }
 
-    // Danh sách endpoint
     if (url.pathname === '/games' || url.pathname === '/api') {
       return send(200, {
         endpoints: Object.entries(GAME_ALIASES).map(([alias, key]) => ({
@@ -1012,7 +1028,6 @@ export function createApi(store, { host = '127.0.0.1', port = 3000 } = {}) {
       });
     }
 
-    // /api/<game> → JSON phiên mới nhất của game đó
     if (parts[0] === 'api' && parts[1]) {
       const requested = parts[1].toLowerCase();
       const canonicalKey = resolveGameKey(requested);
@@ -1024,12 +1039,10 @@ export function createApi(store, { host = '127.0.0.1', port = 3000 } = {}) {
         });
       }
 
-      // /api/sunwin → phiên mới nhất (gọn)
       if (parts.length === 2) {
         return send(200, buildLatestSessionResponse(state, requested));
       }
 
-      // /api/sunwin/result → phiên kết quả gần nhất
       if (parts[2] === 'result') {
         const latestResult = state.results.length > 0 ? state.results[state.results.length - 1] : null;
         return send(200, {
@@ -1042,7 +1055,6 @@ export function createApi(store, { host = '127.0.0.1', port = 3000 } = {}) {
         });
       }
 
-      // /api/sunwin/(history|results|latest|snapshot)
       if (['history', 'results', 'latest', 'snapshot'].includes(parts[2])) {
         let value = state[parts[2]];
         if (Array.isArray(value)) {
@@ -1055,7 +1067,6 @@ export function createApi(store, { host = '127.0.0.1', port = 3000 } = {}) {
       return send(404, { error: 'Unknown endpoint' });
     }
 
-    // Legacy: /games/:key endpoints
     if (parts[0] !== 'games' || !parts[1]) return send(404, { error: 'Unknown endpoint' });
     const canonicalKey = resolveGameKey(parts[1]);
     const state = store.games.get(canonicalKey);
@@ -1147,10 +1158,10 @@ export async function run({ args = process.argv.slice(2), fixedGame = null, prin
   async function shutdown() {
     if (stopping) return;
     stopping = true;
-    await session?.browser?.close();
+    await session?.browser?.close().catch(() => {});
     await Promise.all(clients.map((client) => client.stop()));
     if (server) await new Promise((r) => server.close(r));
-    if (store) for (const state of store.games.values()) store.status(state, 'stopped');
+    if (store) for (const state of store.games.values()) store.status({ key: state.key }, 'stopped');
     await store?.flush();
   }
 

@@ -1,49 +1,24 @@
 {
-  "name": "sunwin-server",
+  "name": "sunwin-collector",
   "version": "1.0.0",
-  "description": "Sunwin multi-game collector + HTTP API (Tài Xỉu, Sicbo MD5, Xóc Đĩa, Bầu Cua, Sun Phụng/Lân/Rồng, Thể Thao, Volta, VoltaS, Đá Gà...)",
+  "description": "Sunwin session & game stream collector with read-only HTTP API",
   "type": "module",
   "main": "server.js",
-  "bin": {
-    "sunwin-server": "./server.js"
-  },
   "engines": {
-    "node": ">=20.6.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
-    "start": "node server.js",
-    "login": "node server.js login",
-    "games": "node server.js games",
-    "collect": "node server.js --games all",
-    "server": "node server.js --server",
-    "stdout": "node server.js --stdout",
-    "headed": "node server.js login --headed",
-    "postinstall": "playwright install chromium chromium-headless-shell",
-    "install-browser": "playwright install chromium chromium-headless-shell",
-    "install-browser-only-shell": "playwright install --only-shell chromium",
-    "clean": "node -e \"import('node:fs').then(fs=>{for(const d of ['data','sessions','artifacts','playwright-browsers'])fs.rmSync(d,{recursive:true,force:true})})\""
+    "start": "NODE_NO_WARNINGS=1 node server.js",
+    "dev": "NODE_NO_WARNINGS=1 node --watch server.js",
+    "login": "NODE_NO_WARNINGS=1 node sunwin-all.mjs login",
+    "games": "NODE_NO_WARNINGS=1 node sunwin-all.mjs games",
+    "install-browser": "npx playwright install chromium"
   },
   "dependencies": {
-    "@msgpack/msgpack": "^3.0.0",
-    "https-proxy-agent": "^7.0.5",
-    "playwright": "^1.48.0",
-    "undici": "^6.21.0",
+    "@msgpack/msgpack": "^3.1.2",
+    "https-proxy-agent": "^7.0.6",
+    "playwright": "^1.52.0",
+    "undici": "^7.2.0",
     "ws": "^8.18.0"
-  },
-  "devDependencies": {},
-  "keywords": [
-    "sunwin",
-    "taixiu",
-    "sicbo",
-    "xocdia",
-    "baucua",
-    "volta",
-    "cockfight",
-    "collector",
-    "websocket",
-    "api"
-  ],
-  "author": "",
-  "license": "MIT",
-  "private": true
+  }
 }
