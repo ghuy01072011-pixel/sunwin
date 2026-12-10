@@ -20,7 +20,8 @@
     "headed": "node server.js login --headed",
     "postinstall": "playwright install chromium chromium-headless-shell",
     "install-browser": "playwright install chromium chromium-headless-shell",
-    "clean": "node -e \"import('node:fs').then(fs=>{for(const d of ['data','sessions','artifacts'])fs.rmSync(d,{recursive:true,force:true})})\""
+    "install-browser-only-shell": "playwright install --only-shell chromium",
+    "clean": "node -e \"import('node:fs').then(fs=>{for(const d of ['data','sessions','artifacts','playwright-browsers'])fs.rmSync(d,{recursive:true,force:true})})\""
   },
   "dependencies": {
     "@msgpack/msgpack": "^3.0.0",
