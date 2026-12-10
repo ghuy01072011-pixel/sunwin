@@ -8,11 +8,12 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "start": "NODE_NO_WARNINGS=1 node server.js",
+    "postinstall": "PLAYWRIGHT_BROWSERS_PATH=/opt/render/.cache/ms-playwright npx playwright install chromium",
+    "start": "NODE_NO_WARNINGS=1 PLAYWRIGHT_BROWSERS_PATH=/opt/render/.cache/ms-playwright node server.js",
     "dev": "NODE_NO_WARNINGS=1 node --watch server.js",
     "login": "NODE_NO_WARNINGS=1 node sunwin-all.mjs login",
     "games": "NODE_NO_WARNINGS=1 node sunwin-all.mjs games",
-    "install-browser": "npx playwright install chromium"
+    "install-browser": "PLAYWRIGHT_BROWSERS_PATH=/opt/render/.cache/ms-playwright npx playwright install chromium"
   },
   "dependencies": {
     "@msgpack/msgpack": "^3.1.2",
