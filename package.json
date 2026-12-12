@@ -1,14 +1,13 @@
 {
   "name": "huy-api-hub",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
-  "description": "API Hub for LC79, BetVIP and 789Club",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=18"
   },
   "dependencies": {
     "express": "^4.21.2"
