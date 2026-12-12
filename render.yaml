@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: huy-api-hub
+    runtime: node
+    buildCommand: yarn install && python3 -m pip install --upgrade pip && python3 -m pip install -r requirements.txt
+    startCommand: yarn start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
