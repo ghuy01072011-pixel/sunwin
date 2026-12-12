@@ -19,7 +19,7 @@ const statCache = { taixiu: null, taixiumd5: null };
 const transform = (s) => ({
   phien: s.id,
   ket_qua: typeof s.resultTruyenThong === 'string'
-    ? s.resultTruyenThong.toLowerCase()
+    ? s.resultTruyenThong.toUpperCase()
     : null,
   xuc_xac_1: s.dices?.[0] ?? null,
   xuc_xac_2: s.dices?.[1] ?? null,
@@ -62,7 +62,7 @@ Object.keys(SOURCES).forEach(boot);
 const serve = (key) => (req, res) => {
   const list = cache[key];
   if (!list) return res.status(503).json({ error: 'warming up' });
-  res.json({ list, stat: statCache[key] });
+  res.json(list);
 };
 
 // CHỈ trả list (kiểu cũ, tương thích client đang dùng)

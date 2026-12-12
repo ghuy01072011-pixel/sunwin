@@ -95,35 +95,29 @@ def latest_payload(latest, cau):
 
 
 def decorate_history(history, limit=None):
-    """Trả về bản copy history (mới->cũ) kèm 'cau' 15 phiên (mới nhất cuối)."""
+    """Chuẩn JSON chung: array phien/ket_qua/xuc_xac_1..3/tong/cap_nhat_luc."""
     target = (history or [])[:limit] if limit else (history or [])
-    result = []
-    for i, e in enumerate(target):
-        window = "".join(to_tx(x.get("ket_qua")) for x in (history or [])[i:i + CAU_LEN])
+    rows = []
+    for e in target:
         xuc = e.get("xuc_xac") or []
-        d1 = xuc[0] if len(xuc) > 0 else None
-        d2 = xuc[1] if len(xuc) > 1 else None
-        d3 = xuc[2] if len(xuc) > 2 else None
-
-        def st(v):
-            return None if v is None else str(v)
-
-        dice = None if (d1 is None or d2 is None or d3 is None) else f"{d1}-{d2}-{d3}"
-        row = {
-            "phien": e.get("phien"),
-            "dice1": st(d1),
-            "dice2": st(d2),
-            "dice3": st(d3),
-            "dice": dice,
-            "tong": st(e.get("tong")),
-            "ket_qua": e.get("ket_qua"),
-            "cau": window[::-1],
-            "pattern": window[::-1],
-        }
-        if e.get("last_update") is not None:
-            row["last_update"] = e.get("last_update")
-        result.append(row)
-    return result
+        d1 = xuc[0] if len(xuc) > 0 else e.get("xuc_xac_1")
+        d2 = xuc[1] if len(xuc) > 1 else e.get("xuc_xac_2")
+        d3 = xuc[2] if len(xuc) > 2 else e.get("xuc_xac_3")
+        stamp = e.get("last_update") or e.get("timestamp")
+        if not stamp:
+            stamp = datetime.utcnow().isoformat(timespec="milliseconds") + "Z"
+        elif isinstance(stamp, str) and not stamp.endswith("Z") and "+" not in stamp:
+            stamp += "Z"
+        rows.append({
+            "phien": _to_int_or_raw(e.get("phien")),
+            "ket_qua": _normalize_ket_qua(e.get("ket_qua")),
+            "xuc_xac_1": _to_int_or_raw(d1),
+            "xuc_xac_2": _to_int_or_raw(d2),
+            "xuc_xac_3": _to_int_or_raw(d3),
+            "tong": _to_int_or_raw(e.get("tong")),
+            "cap_nhat_luc": stamp,
+        })
+    return rows
 
 
 # ==================== save/load fallback (xoá nếu app.py đã có) ====================
@@ -341,32 +335,20 @@ async def websocket_client():
 # ==================== Endpoints TX (giữ nguyên) ====================
 @bp.route('/789/api/tx', methods=['GET'])
 def get_tx_data():
-    return jsonify(latest_payload({
-        "ket_qua": tx_data["ket_qua"],
-        "last_update": tx_data["last_update"],
-        "phien": tx_data["phien"],
-        "tong": tx_data["tong"],
-        "xuc_xac": [tx_data["xuc_xac_1"], tx_data["xuc_xac_2"], tx_data["xuc_xac_3"]],
-    }, build_cau(tx_data["lich_su_cuoc"])))
+    return jsonify(decorate_history(tx_data["lich_su_cuoc"], 10))
 
 
 @bp.route('/789/api/tx/history', methods=['GET'])
 def get_tx_history():
     limit = request.args.get('limit', 100, type=int)
-    return jsonify({
-        "history": decorate_history(tx_data["lich_su_cuoc"], limit),
-        "total": len(tx_data["lich_su_cuoc"])
-    })
+    return jsonify(decorate_history(tx_data["lich_su_cuoc"], limit))
 
 
 @bp.route('/789/api/tx/history/<int:n>', methods=['GET'])
 def get_tx_history_n(n):
     if n <= 0:
         n = 1
-    return jsonify({
-        "history": decorate_history(tx_data["lich_su_cuoc"], n),
-        "total": len(tx_data["lich_su_cuoc"])
-    })
+    return jsonify(decorate_history(tx_data["lich_su_cuoc"], n))
 
 
 @bp.route('/789/api/notifications', methods=['GET'])
@@ -459,78 +441,30 @@ def sicbo_poll_loop():
 
 @bp.route('/789/api/sicbo', methods=['GET'])
 def get_sicbo_data():
-    return jsonify(latest_payload({
-        "ket_qua": sicbo_data["ket_qua"],
-        "last_update": sicbo_data["last_update"],
-        "phien": sicbo_data["phien"],
-        "tong": sicbo_data["tong"],
-        "xuc_xac": [sicbo_data["xuc_xac_1"], sicbo_data["xuc_xac_2"], sicbo_data["xuc_xac_3"]],
-    }, build_cau(sicbo_history)))
+    return jsonify(decorate_history(sicbo_history, 10))
 
 
 @bp.route('/789/api/sicbo/history', methods=['GET'])
 def get_sicbo_history():
     limit = request.args.get('limit', 100, type=int)
-    return jsonify({
-        "history": decorate_history(sicbo_history, limit),
-        "total": len(sicbo_history)
-    })
+    return jsonify(decorate_history(sicbo_history, limit))
 
 
 @bp.route('/789/api/sicbo/history/<int:n>', methods=['GET'])
 def get_sicbo_history_n(n):
     if n <= 0:
         n = 1
-    return jsonify({
-        "history": decorate_history(sicbo_history, n),
-        "total": len(sicbo_history)
-    })
+    return jsonify(decorate_history(sicbo_history, n))
 
 
 # ==================== 2 ENDPOINT MỚI (schema gọn) ====================
 @bp.route('/api/789club/taixiu', methods=['GET'])
 def api_789club_taixiu():
-    """
-    Trả JSON:
-    {
-      "tx": {"phien":..., "ket_qua":"TAI"/"XIU", "xuc_xac":"[a-b-c]", "tong":..., "pattern":"..."},
-      "time": "YYYY-MM-DDTHH:MM:SS.000Z"
-    }
-    """
-    tx_block = format_game_block(
-        tx_data["ket_qua"],
-        tx_data["phien"],
-        [tx_data["xuc_xac_1"], tx_data["xuc_xac_2"], tx_data["xuc_xac_3"]],
-        tx_data["tong"],
-        build_cau(tx_data["lich_su_cuoc"]),
-    )
-    return jsonify({
-        "tx": tx_block,
-        "time": datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S.000Z'),
-    })
-
+    return jsonify(decorate_history(tx_data['lich_su_cuoc'], 10))
 
 @bp.route('/api/789club/sicbo', methods=['GET'])
 def api_789club_sicbo():
-    """
-    Trả JSON:
-    {
-      "txmd5": {"phien":..., "ket_qua":"TAI"/"XIU", "xuc_xac":"[a-b-c]", "tong":..., "pattern":"..."},
-      "time": "YYYY-MM-DDTHH:MM:SS.000Z"
-    }
-    """
-    sicbo_block = format_game_block(
-        sicbo_data["ket_qua"],
-        sicbo_data["phien"],
-        [sicbo_data["xuc_xac_1"], sicbo_data["xuc_xac_2"], sicbo_data["xuc_xac_3"]],
-        sicbo_data["tong"],
-        build_cau(sicbo_history),
-    )
-    return jsonify({
-        "txmd5": sicbo_block,
-        "time": datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S.000Z'),
-    })
-
+    return jsonify(decorate_history(sicbo_history, 10))
 
 # ==================== Bootstrap worker ====================
 def start_background():

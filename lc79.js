@@ -75,4 +75,9 @@ app.get('/api/lc79/taixiumd5', serve('taixiumd5'));
 app.get('/api/lc79/taixiu',    serve('taixiu'));
 app.get('/api/lc79/xocdia',    serve('xocdia'));
 
-app.listen(PORT, () => console.log(`up :${PORT}`));
+app.get('/health', (_req, res) => {
+  const status = Object.fromEntries(Object.entries(cache).map(([key, value]) => [key, value ? 'ok' : 'warmup']));
+  res.json({ service: 'LC79', status: Object.values(status).every(v => v === 'ok') ? 'ok' : 'warmup', channels: status, uptime: process.uptime(), now: new Date().toISOString() });
+});
+
+app.listen(PORT, '0.0.0.0', () => console.log(`LC79 up :${PORT}`));
