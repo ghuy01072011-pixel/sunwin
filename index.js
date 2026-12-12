@@ -9,7 +9,7 @@ const ROOT = __dirname;
 const SERVICES = [
   { name: 'LC79', port: 3002, command: 'node', args: [path.join(ROOT, 'lc79.js')] },
   { name: 'BetVIP', port: 3001, command: 'node', args: [path.join(ROOT, 'betvip.js')] },
-  { name: '789Club', port: 3003, command: process.env.PYTHON || 'python', args: [path.join(ROOT, '789club_server.py')] }
+  { name: '789Club', port: 3003, command: process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), args: [path.join(ROOT, '789club_server.py')] }
 ];
 
 const endpoints = [
@@ -22,7 +22,9 @@ const endpoints = [
   { group: 'BetVIP', title: 'Tài Xỉu MD5 (List)', path: '/api/betvip/taixiumd5/list', port: 3001 },
   { group: 'BetVIP', title: 'Health', path: '/api/betvip/health', port: 3001 },
   { group: '789Club', title: 'Tài Xỉu', path: '/api/789club/taixiu', port: 3003 },
+  { group: '789Club', title: 'Tài Xỉu (Raw)', path: '/789/api/tx', port: 3003 },
   { group: '789Club', title: 'Sicbo', path: '/api/789club/sicbo', port: 3003 },
+  { group: '789Club', title: 'Sicbo (Raw)', path: '/789/api/sicbo', port: 3003 },
   { group: '789Club', title: 'Tài Xỉu (History)', path: '/789/api/tx/history', port: 3003 },
   { group: '789Club', title: 'Sicbo (History)', path: '/789/api/sicbo/history', port: 3003 },
   { group: '789Club', title: 'Thông báo', path: '/789/api/notifications', port: 3003 }
