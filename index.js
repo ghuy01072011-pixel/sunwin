@@ -9,7 +9,7 @@ const ROOT = __dirname;
 const SERVICES = [
   { name: 'LC79', port: 3002, command: 'node', args: [path.join(ROOT, 'lc79.js')] },
   { name: 'BetVIP', port: 3001, command: 'node', args: [path.join(ROOT, 'betvip.js')] },
-  { name: '789Club', port: 3003, command: process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), args: [path.join(ROOT, '789club_server.py')] }
+  { name: '789Club', port: 3003, command: process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), args: [path.join(ROOT, '789club.py')] }
 ];
 
 const endpoints = [

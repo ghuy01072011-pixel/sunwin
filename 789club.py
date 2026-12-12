@@ -5,7 +5,7 @@ import websockets
 import time
 import requests
 from datetime import datetime
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, Flask, jsonify, request
 
 
 CAU_LEN = 15
@@ -540,3 +540,34 @@ def start_background():
     sicbo_history = load('789-sicbo')
     threading.Thread(target=sicbo_poll_loop, daemon=True).start()
     threading.Thread(target=lambda: asyncio.run(websocket_client()), daemon=True).start()
+
+# ==================== Chạy độc lập trực tiếp ====================
+# Khi được gọi từ index.js bằng `python 789club.py`, file tự tạo Flask app
+# và đăng ký chính Blueprint hiện có; không cần file server trung gian.
+app = Flask(__name__)
+app.register_blueprint(bp)
+
+@app.route('/', methods=['GET'])
+def service_status():
+    return jsonify({
+        "service": "789Club",
+        "status": "ok",
+        "endpoints": [
+            "/api/789club/taixiu",
+            "/api/789club/sicbo",
+            "/789/api/tx",
+            "/789/api/tx/history",
+            "/789/api/sicbo",
+            "/789/api/sicbo/history",
+            "/789/api/notifications"
+        ]
+    })
+
+if __name__ == '__main__':
+    start_background()
+    app.run(
+        host='0.0.0.0',
+        port=int(os.environ.get('PORT', '3003')),
+        threaded=True,
+        use_reloader=False
+    )
