@@ -52,7 +52,42 @@ const endpoints = [
   ['HitClub','Sicbo Raw','/hitclub/api/sicbo',PY_PORT],
   ['HitClub','Tài Xỉu History','/hitclub/api/tx/history',PY_PORT],
   ['HitClub','MD5 History','/hitclub/api/md5/history',PY_PORT],
-  ['HitClub','Sicbo History','/hitclub/api/sicbo/history',PY_PORT]
+  ['HitClub','Sicbo History','/hitclub/api/sicbo/history',PY_PORT],
+  // Added systems from Luu tru.zip
+  ['Rikvip','Tài Xỉu','/rikvip/api/tx',PY_PORT],
+  ['Rikvip','Tài Xỉu MD5','/rikvip/api/md5',PY_PORT],
+  ['Rikvip','Sicbo','/rikvip/api/sicbo',PY_PORT],
+  ['Rikvip','Tài Xỉu History','/rikvip/api/tx/history',PY_PORT],
+  ['Rikvip','MD5 History','/rikvip/api/md5/history',PY_PORT],
+  ['Rikvip','Sicbo History','/rikvip/api/sicbo/history',PY_PORT],
+  ['Xocdia88','Tài Xỉu','/xocdia88/api/tx',PY_PORT],
+  ['Xocdia88','Tài Xỉu MD5','/xocdia88/api/md5',PY_PORT],
+  ['Xocdia88','Tài Xỉu History','/xocdia88/api/tx/history',PY_PORT],
+  ['Xocdia88','MD5 History','/xocdia88/api/md5/history',PY_PORT],
+  ['Luck8','Tài Xỉu','/luck8/api/taixiu',PY_PORT],
+  ['Luck8','Tài Xỉu MD3','/luck8/api/taixiumd3',PY_PORT],
+  ['Luck8','Tài Xỉu MD5','/luck8/api/txmd5',PY_PORT],
+  ['Luck8','Tài Xỉu MD5 (alias)','/luck8/api/taixiumd5',PY_PORT],
+  ['Luck8','Sicbo 20s','/luck8/api/sicbo20',PY_PORT],
+  ['Luck8','Sicbo 30s','/luck8/api/sicbo30',PY_PORT],
+  ['Luck8','Sicbo 40s','/luck8/api/sicbo40',PY_PORT],
+  ['Luck8','Sicbo 50s','/luck8/api/sicbo50',PY_PORT],
+  ['Luck8','Sicbo 1m','/luck8/api/sicbo1m',PY_PORT],
+  ['Luck8','Sicbo 1.5m','/luck8/api/sicbo1_5m',PY_PORT],
+  ['Son789','Tài Xỉu','/son789/api/tx',PY_PORT],
+  ['Son789','Tài Xỉu History','/son789/api/tx/history',PY_PORT],
+  ['Max789','Tài Xỉu','/max789/api/tx',PY_PORT],
+  ['Max789','Tài Xỉu MD5','/max789/api/md5',PY_PORT],
+  ['Max789','Tài Xỉu History','/max789/api/tx/history',PY_PORT],
+  ['Max789','MD5 History','/max789/api/md5/history',PY_PORT],
+  ['Sao789','Tài Xỉu','/sao789/api/tx',PY_PORT],
+  ['Sao789','Tài Xỉu MD5','/sao789/api/md5',PY_PORT],
+  ['Sao789','Tài Xỉu History','/sao789/api/tx/history',PY_PORT],
+  ['Sao789','MD5 History','/sao789/api/md5/history',PY_PORT],
+  ['Sumclub','Tài Xỉu','/sumclub/api/tx',PY_PORT],
+  ['Sumclub','Tài Xỉu MD5','/sumclub/api/md5',PY_PORT],
+  ['Sumclub','Tài Xỉu History','/sumclub/api/tx/history',PY_PORT],
+  ['Sumclub','MD5 History','/sumclub/api/md5/history',PY_PORT]
 ].map(([group,title,route,port], id) => ({ id, group, title, path: route, port }));
 
 const children = new Map();
@@ -180,8 +215,8 @@ app.get('/', (_req, res) => {
   .endpoint{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;background:#0c1321;border:1px solid #202c43;border-radius:13px;color:inherit;text-decoration:none;transition:.18s}.endpoint:hover{transform:translateY(-2px);border-color:#7668e9;background:#151b30}.ep-icon{width:34px;height:34px;flex:none;border-radius:10px;background:#24264a;color:#a99aff;display:grid;place-items:center}.ep-info{min-width:0;flex:1}.ep-info b{display:block;font-size:12px;margin-bottom:4px}.ep-info small{display:block;color:#8490aa;font-size:10px;overflow-wrap:anywhere}.method{font-size:9px;color:#6be0a8;background:#153329;padding:4px 6px;border-radius:5px}.arrow{color:#8995ad}
   .bottom{color:#8490aa;font-size:11px;text-align:center;margin-top:25px}.status{display:inline-block;margin-top:12px;padding:8px 12px;border:1px solid #26334d;border-radius:10px;background:#0d1424;color:#b7c2dc;font-size:11px}
   @media(max-width:620px){.wrap{padding:20px 12px 40px}.hero{padding:19px}.hero h2{font-size:23px}.endpoint-list{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:10px}.stat b{font-size:18px}.top{align-items:flex-start}.live{font-size:10px}}
-  </style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="logo">H</div><div><h1>HUY API HUB</h1><div class="sub">Unified Gateway · 5 Game Systems</div></div></div><div class="live">● AUTO MONITOR</div></header>
-  <div class="hero"><div class="eyebrow">API MANAGEMENT</div><h2>All endpoints. One gateway.</h2><p>Chọn endpoint để mở JSON trực tiếp. Các dịch vụ được giám sát tiến trình và tự khởi động lại nếu bị dừng.</p><div class="stats"><div class="stat"><b>05</b><span>Hệ thống</span></div><div class="stat"><b>${endpoints.length}</b><span>Endpoints</span></div><div class="stat"><b>24/7*</b><span>Process monitor</span></div></div><div class="status" id="status">Đang kiểm tra dịch vụ...</div></div>
+  </style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="logo">H</div><div><h1>HUY API HUB</h1><div class="sub">Unified Gateway · 12 Game Systems</div></div></div><div class="live">● AUTO MONITOR</div></header>
+  <div class="hero"><div class="eyebrow">API MANAGEMENT</div><h2>All endpoints. One gateway.</h2><p>Chọn endpoint để mở JSON trực tiếp. Các dịch vụ được giám sát tiến trình và tự khởi động lại nếu bị dừng.</p><div class="stats"><div class="stat"><b>12</b><span>Hệ thống</span></div><div class="stat"><b>${endpoints.length}</b><span>Endpoints</span></div><div class="stat"><b>24/7*</b><span>Process monitor</span></div></div><div class="status" id="status">Đang kiểm tra dịch vụ...</div></div>
   ${cards}<div class="bottom">HUY API HUB · Health: <a style="color:#a99aff" href="/health">/health</a> · Status: <a style="color:#a99aff" href="/api/hub/status">/api/hub/status</a><br>*Thời gian hoạt động phụ thuộc nhà cung cấp hosting.</div></main><script>
   async function refresh(){try{const r=await fetch('/api/hub/status');const j=await r.json();const rows=Object.entries(j.services||{}).map(([n,v])=>n+': '+v.health.status);document.getElementById('status').textContent=rows.join(' · ')}catch(e){document.getElementById('status').textContent='Không lấy được trạng thái'}}refresh();setInterval(refresh,20000);
   </script></body></html>`);
