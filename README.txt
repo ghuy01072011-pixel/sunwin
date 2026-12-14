@@ -1,56 +1,74 @@
-HUY API HUB v3.0 — MERGED EDITION
+# HUY API HUB – Full Merge + LC79 JSON Adapter
 
-Merged from both supplied archives. Includes 12 game systems:
-- LC79 (Node)
-- BetVIP (Node)
-- 789Club (Python)
-- B52Club (Python)
-- HitClub (Python)
-- Rikvip (Python)
-- Xocdia88 (Python)
-- Luck8 (Python; includes additional lottery/keno channels)
-- Son789 (Python)
-- Max789 (Python)
-- Sao789 (Python)
-- Sumclub (Python)
+Bản hợp nhất nội dung của hai ZIP nguồn:
+- `Lưu trữ 2.zip`: LC79, BetVIP, 789Club, B52Club, HitClub và gateway gốc.
+- `Lưu trữ.zip`: Luck8, Max789, Rikvip, Sao789, Son789, SumClub, XocDia88.
 
-Run locally:
-  npm install
-  python3 -m pip install -r requirements.txt
-  npm start
+## Điểm quan trọng về JSON
 
-Render:
-  Build: yarn install && python3 -m pip install --upgrade pip && python3 -m pip install -r requirements.txt
-  Start: yarn start
+Không ép các API upstream dùng chung tên trường. Mỗi module vẫn tự parse đúng cấu trúc gốc của nhà cung cấp (ví dụ XocDia88/Max789 dùng `SessionId`, `FirstDice`, `SecondDice`, `ThirdDice`, `DiceSum`, `BetSide`; Rikvip dùng các message `cmd`/`sid`/`d1`/`d2`/`d3`; Son789 đọc WebSocket `rS` và các trường dice; Luck8 đọc `Expect`/`OpenCode`). Các endpoint cũ được giữ nguyên.
 
-The Node gateway supervises BetVIP, LC79 and the Python service and restarts
-child processes if they exit. Registered routes are proxied on one public origin.
+Ngoài endpoint gốc, bổ sung lớp JSON chuẩn tương thích LC79:
 
-Health and discovery:
-  /health
-  /api/hub/status
-  /api/hub/endpoints
-  /api/python/endpoints
+```json
+{
+  "phien": 2601623,
+  "ket_qua": "TAI",
+  "xuc_xac_1": 3,
+  "xuc_xac_2": 4,
+  "xuc_xac_3": 6,
+  "tong": 13,
+  "cap_nhat_luc": "2026-12-14T14:54:10.880Z"
+}
+```
 
-STANDARD JSON CONTRACT
-Dice-result endpoints for Tài Xỉu, MD5 and Sicbo return a JSON array directly.
-Each array item has exactly these seven keys:
-  phien, ket_qua, xuc_xac_1, xuc_xac_2, xuc_xac_3, tong, cap_nhat_luc
+Các trường được lấy từ dữ liệu đã parse theo từng provider; không dùng `.get("phien")`/`.get("tong")` trực tiếp trên payload upstream không cùng schema. Nếu nguồn chưa có dữ liệu thì endpoint trả `503 no_data_yet`, không giả lập giá trị.
 
-- ket_qua uses TAI/XIU uppercase where the source is a Tài/Xỉu result.
-- Dice and total values are numbers when numeric source values are available.
-- Empty/unavailable values are null.
-- cap_nhat_luc is an ISO-8601 timestamp.
-- History endpoints return the same direct-array shape (not {history,total}).
-- Health, status, notifications, verification and non-dice lottery endpoints keep
-  their own response formats.
+### Endpoint chuẩn hóa
 
-The unified schema adapter applies to Python game endpoints. LC79 and BetVIP
-already emit direct arrays using the same seven-field contract for Tài Xỉu/MD5.
-Some providers may be temporarily empty or unavailable; missing source data is
-not fabricated.
+- `GET /api/standard` – danh sách route/schema.
+- `GET /api/standard/xocdia88/tx`
+- `GET /api/standard/xocdia88/tx/history?limit=100`
+- `GET /api/standard/max789/tx`
+- `GET /api/standard/rikvip/tx`
+- `GET /api/standard/rikvip/md5`
+- `GET /api/standard/rikvip/sicbo`
+- `GET /api/standard/sao789/tx`
+- `GET /api/standard/son789/tx`
+- `GET /api/standard/sumclub/tx`
+- `GET /api/standard/b52club/tx`
+- `GET /api/standard/hitclub/tx`
+- `GET /api/standard/789club/tx`
+- `GET /api/standard/luck8/Taixiu`
 
-AUTO_PING=true enables a self-health ping every five minutes when
-RENDER_EXTERNAL_URL is available. This does not guarantee 24/7 availability or
-bypass hosting-provider sleep/instance policies. For always-on service, use an
-always-on hosting plan and an external uptime monitor.
+Các biến thể/history còn lại được liệt kê tại `/api/standard`. Với Luck8, `{gid}` là game ID gốc như `Taixiu`, `TaixiuMd3`, `Sicbo20`, `KenoVip20`...
+
+## Chạy local
+
+```bash
+npm install
+python -m pip install -r requirements.txt
+npm start
+```
+
+Mặc định:
+- Gateway Node: `http://localhost:3000`
+- Python Hub: `http://localhost:3003`
+- LC79: `http://localhost:3002`
+- BetVIP: `http://localhost:3001`
+
+Có thể đặt `PORT`, `PY_PORT`, `LC_PORT`, `BETVIP_PORT`, `DATA_DIR` qua environment.
+
+## Kiểm tra
+
+- `GET /health`
+- `GET /api/hub/status`
+- `GET /api/python/endpoints` (trên Python port)
+- `GET /api/standard`
+
+## Ghi chú vận hành
+
+- Dữ liệu live phụ thuộc endpoint upstream, WebSocket, mạng và thông tin xác thực của từng provider.
+- `Son789` và `789Club` dùng WebSocket; các module có thể cần thông tin đăng nhập/token hợp lệ theo nhà cung cấp.
+- `Luck8` có cả Tài Xỉu, Sicbo, Keno và xổ số. Schema bảy trường LC79 chủ yếu phù hợp dữ liệu xúc xắc; với Keno/xổ số nên dùng endpoint gốc để không làm mất cấu trúc kết quả đặc thù.
+- Các endpoint nguyên bản không bị thay đổi bởi lớp adapter mới.

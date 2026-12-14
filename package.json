@@ -1,6 +1,6 @@
 {
   "name": "huy-api-hub",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "main": "index.js",
   "scripts": {
@@ -11,5 +11,6 @@
   },
   "dependencies": {
     "express": "^4.21.2"
-  }
+  },
+  "description": "Merged multi-provider API hub with provider-specific parsers and LC79-compatible JSON adapters"
 }
