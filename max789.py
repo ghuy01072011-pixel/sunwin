@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify
+﻿from flask import Blueprint, jsonify
 from flask_cors import CORS
 import requests
 import os
@@ -135,8 +135,7 @@ def parse_lines(data):
         "session": item.get("SessionId"),
         "dice": [item.get("FirstDice"), item.get("SecondDice"), item.get("ThirdDice")],
         "total": item.get("DiceSum"),
-        "result": _result_from_item(item),
-        "created_date": item.get("CreatedDate")
+        "result": _result_from_item(item)
     } for item in items]
 
 
@@ -158,14 +157,13 @@ def to_entry(record):
         "phien": record["session"],
         "xuc_xac": list(dice[:3]) + [None] * (3 - len(dice[:3])),
         "tong": total,
-        "ket_qua": 'Tài' if record["result"] == 'TAI' else 'Xỉu',
-        "last_update": record.get("created_date")
+        "ket_qua": 'Tài' if record["result"] == 'TAI' else 'Xỉu'
     }
 
 
 def update_store(store, entry, tag, history=None):
     """Cập nhật store kết quả mới nhất (không đụng history)"""
-    last_update = entry.get("last_update") or datetime.now().isoformat()
+    last_update = datetime.now().isoformat()
     store.clear()
     store.update({
         "ket_qua": entry["ket_qua"],
@@ -201,7 +199,7 @@ def fetch_and_process(gid, store, history, file_key):
             # Lần đầu: nạp toàn bộ lịch sử hiện tại
             for r in records[-MAX_HISTORY:]:
                 entry = to_entry(r)
-                entry["timestamp"] = entry.get("last_update") or datetime.now().isoformat()
+                entry["timestamp"] = datetime.now().isoformat()
                 history.append(entry)
             history.reverse()
             last_session[gid] = latest["session"]
@@ -211,7 +209,7 @@ def fetch_and_process(gid, store, history, file_key):
             new_records = [r for r in records if r["session"] > current]
             for r in new_records:
                 entry = to_entry(r)
-                entry["timestamp"] = entry.get("last_update") or datetime.now().isoformat()
+                entry["timestamp"] = datetime.now().isoformat()
                 history.insert(0, entry)
             if len(history) > MAX_HISTORY:
                 del history[MAX_HISTORY:]

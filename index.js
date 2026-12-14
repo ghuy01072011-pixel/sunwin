@@ -3,7 +3,6 @@ const { spawn } = require('child_process');
 const path = require('path');
 
 const app = express();
-app.use(express.json({ limit: '1mb' }));
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
 const PY_PORT = Number(process.env.PY_PORT || 3003);
@@ -44,6 +43,80 @@ const endpoints = [
   ['B52Club','Tài Xỉu History','/api/b52club/taixiu/history',PY_PORT],
   ['B52Club','Tài Xỉu MD5 History','/api/b52club/taixiumd5/history',PY_PORT],
   ['B52Club','Sicbo History','/api/b52club/sicbo/history',PY_PORT],
+  // RikVIP
+  ["RikVIP", "T\u00e0i X\u1ec9u", "/rikvip/api/tx", PY_PORT],
+  // RikVIP
+  ["RikVIP", "T\u00e0i X\u1ec9u MD5", "/rikvip/api/md5", PY_PORT],
+  // RikVIP
+  ["RikVIP", "L\u1ecbch s\u1eed", "/rikvip/api/tx/history", PY_PORT],
+  // RikVIP
+  ["RikVIP", "API", "/rikvip/api/tx/history/<int:n>", PY_PORT],
+  // RikVIP
+  ["RikVIP", "L\u1ecbch s\u1eed", "/rikvip/api/md5/history", PY_PORT],
+  // RikVIP
+  ["RikVIP", "API", "/rikvip/api/md5/history/<int:n>", PY_PORT],
+  // RikVIP
+  ["RikVIP", "Sicbo", "/rikvip/api/sicbo", PY_PORT],
+  // RikVIP
+  ["RikVIP", "L\u1ecbch s\u1eed", "/rikvip/api/sicbo/history", PY_PORT],
+  // RikVIP
+  ["RikVIP", "API", "/rikvip/api/sicbo/history/<int:n>", PY_PORT],
+  // XocDia88
+  ["XocDia88", "T\u00e0i X\u1ec9u", "/xocdia88/api/tx", PY_PORT],
+  // XocDia88
+  ["XocDia88", "T\u00e0i X\u1ec9u MD5", "/xocdia88/api/md5", PY_PORT],
+  // XocDia88
+  ["XocDia88", "L\u1ecbch s\u1eed", "/xocdia88/api/tx/history", PY_PORT],
+  // XocDia88
+  ["XocDia88", "API", "/xocdia88/api/tx/history/<int:n>", PY_PORT],
+  // XocDia88
+  ["XocDia88", "L\u1ecbch s\u1eed", "/xocdia88/api/md5/history", PY_PORT],
+  // XocDia88
+  ["XocDia88", "API", "/xocdia88/api/md5/history/<int:n>", PY_PORT],
+  // Luck8
+  ["Luck8", "T\u00e0i X\u1ec9u MD5", "/luck8/api/txmd5", PY_PORT],
+  // Luck8
+  ["Luck8", "L\u1ecbch s\u1eed", "/luck8/api/txmd5/history", PY_PORT],
+  // Son789
+  ["Son789", "T\u00e0i X\u1ec9u", "/son789/api/tx", PY_PORT],
+  // Son789
+  ["Son789", "L\u1ecbch s\u1eed", "/son789/api/tx/history", PY_PORT],
+  // Max789
+  ["Max789", "T\u00e0i X\u1ec9u", "/max789/api/tx", PY_PORT],
+  // Max789
+  ["Max789", "T\u00e0i X\u1ec9u MD5", "/max789/api/md5", PY_PORT],
+  // Max789
+  ["Max789", "L\u1ecbch s\u1eed", "/max789/api/tx/history", PY_PORT],
+  // Max789
+  ["Max789", "API", "/max789/api/tx/history/<int:n>", PY_PORT],
+  // Max789
+  ["Max789", "L\u1ecbch s\u1eed", "/max789/api/md5/history", PY_PORT],
+  // Max789
+  ["Max789", "API", "/max789/api/md5/history/<int:n>", PY_PORT],
+  // SumClub
+  ["SumClub", "T\u00e0i X\u1ec9u", "/sumclub/api/tx", PY_PORT],
+  // SumClub
+  ["SumClub", "T\u00e0i X\u1ec9u MD5", "/sumclub/api/md5", PY_PORT],
+  // SumClub
+  ["SumClub", "L\u1ecbch s\u1eed", "/sumclub/api/tx/history", PY_PORT],
+  // SumClub
+  ["SumClub", "API", "/sumclub/api/tx/history/<int:n>", PY_PORT],
+  // SumClub
+  ["SumClub", "L\u1ecbch s\u1eed", "/sumclub/api/md5/history", PY_PORT],
+  // SumClub
+  ["SumClub", "API", "/sumclub/api/md5/history/<int:n>", PY_PORT],
+  // Sao789
+  ["Sao789", "T\u00e0i X\u1ec9u", "/sao789/api/tx", PY_PORT],
+  // Sao789
+  ["Sao789", "T\u00e0i X\u1ec9u MD5", "/sao789/api/md5", PY_PORT],
+  // Sao789
+  ["Sao789", "L\u1ecbch s\u1eed", "/sao789/api/tx/history", PY_PORT],
+  // Sao789
+  ["Sao789", "API", "/sao789/api/tx/history/<int:n>", PY_PORT],
+  // Sao789
+  ["Sao789", "L\u1ecbch s\u1eed", "/sao789/api/md5/history", PY_PORT],
+  // Sao789
+  ["Sao789", "API", "/sao789/api/md5/history/<int:n>", PY_PORT],
   // HitClub
   ['HitClub','Tài Xỉu','/api/hitclub/taixiu',PY_PORT],
   ['HitClub','Tài Xỉu MD5','/api/hitclub/taixiumd5',PY_PORT],
@@ -53,32 +126,7 @@ const endpoints = [
   ['HitClub','Sicbo Raw','/hitclub/api/sicbo',PY_PORT],
   ['HitClub','Tài Xỉu History','/hitclub/api/tx/history',PY_PORT],
   ['HitClub','MD5 History','/hitclub/api/md5/history',PY_PORT],
-  ['HitClub','Sicbo History','/hitclub/api/sicbo/history',PY_PORT],
-  // Legacy providers from Luu tru ZIP
-  ['XocDia88','Tài Xỉu','/xocdia88/api/tx',PY_PORT],
-  ['XocDia88','MD5','/xocdia88/api/md5',PY_PORT],
-  ['Max789','Tài Xỉu','/max789/api/tx',PY_PORT],
-  ['Max789','MD5','/max789/api/md5',PY_PORT],
-  ['Rikvip','Tài Xỉu','/rikvip/api/tx',PY_PORT],
-  ['Rikvip','MD5','/rikvip/api/md5',PY_PORT],
-  ['Rikvip','Sicbo','/rikvip/api/sicbo',PY_PORT],
-  ['Sao789','Tài Xỉu','/sao789/api/tx',PY_PORT],
-  ['Sao789','MD5','/sao789/api/md5',PY_PORT],
-  ['Son789','Tài Xỉu','/son789/api/tx',PY_PORT],
-  ['SumClub','Tài Xỉu','/sumclub/api/tx',PY_PORT],
-  ['SumClub','MD5','/sumclub/api/md5',PY_PORT],
-  ['Luck8','Tài Xỉu','/luck8/',PY_PORT],
-  // Additional LC79-compatible responses
-  ['JSON chuẩn','XocDia88','/api/standard/xocdia88/tx',PY_PORT],
-  ['JSON chuẩn','Max789','/api/standard/max789/tx',PY_PORT],
-  ['JSON chuẩn','Rikvip','/api/standard/rikvip/tx',PY_PORT],
-  ['JSON chuẩn','Sao789','/api/standard/sao789/tx',PY_PORT],
-  ['JSON chuẩn','Son789','/api/standard/son789/tx',PY_PORT],
-  ['JSON chuẩn','SumClub','/api/standard/sumclub/tx',PY_PORT],
-  ['JSON chuẩn','Luck8 Taixiu','/api/standard/luck8/Taixiu',PY_PORT],
-  ['JSON chuẩn','B52Club','/api/standard/b52club/tx',PY_PORT],
-  ['JSON chuẩn','HitClub','/api/standard/hitclub/tx',PY_PORT],
-  ['JSON chuẩn','789Club','/api/standard/789club/tx',PY_PORT]
+  ['HitClub','Sicbo History','/hitclub/api/sicbo/history',PY_PORT]
 ].map(([group,title,route,port], id) => ({ id, group, title, path: route, port }));
 
 const children = new Map();
@@ -190,26 +238,6 @@ for (const item of endpoints) {
   });
 }
 
-// Pass-through for all legacy provider routes and the new LC79-compatible adapter.
-// Dynamic history paths are intentionally proxied without hardcoding each route.
-const pythonPrefixes = ['/api/standard', '/luck8', '/max789', '/rikvip', '/sao789', '/son789', '/sumclub', '/xocdia88'];
-app.use(pythonPrefixes, async (req, res) => {
-  try {
-    const upstream = await fetch(`http://127.0.0.1:${PY_PORT}${req.originalUrl}`, {
-      method: req.method,
-      headers: { accept: req.headers.accept || 'application/json', ...(req.body ? { 'content-type': 'application/json' } : {}) },
-      body: ['GET', 'HEAD'].includes(req.method) || req.body === undefined ? undefined : JSON.stringify(req.body),
-      signal: AbortSignal.timeout(12000)
-    });
-    const body = await upstream.text();
-    res.status(upstream.status);
-    res.type(upstream.headers.get('content-type') || 'application/json');
-    res.send(body);
-  } catch (error) {
-    res.status(502).json({ error: 'Python provider unavailable', detail: error.message, endpoint: req.originalUrl });
-  }
-});
-
 app.get('/', (_req, res) => {
   const groups = [...new Set(endpoints.map(e => e.group))];
   const cards = groups.map(group => {
@@ -226,8 +254,8 @@ app.get('/', (_req, res) => {
   .endpoint{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;background:#0c1321;border:1px solid #202c43;border-radius:13px;color:inherit;text-decoration:none;transition:.18s}.endpoint:hover{transform:translateY(-2px);border-color:#7668e9;background:#151b30}.ep-icon{width:34px;height:34px;flex:none;border-radius:10px;background:#24264a;color:#a99aff;display:grid;place-items:center}.ep-info{min-width:0;flex:1}.ep-info b{display:block;font-size:12px;margin-bottom:4px}.ep-info small{display:block;color:#8490aa;font-size:10px;overflow-wrap:anywhere}.method{font-size:9px;color:#6be0a8;background:#153329;padding:4px 6px;border-radius:5px}.arrow{color:#8995ad}
   .bottom{color:#8490aa;font-size:11px;text-align:center;margin-top:25px}.status{display:inline-block;margin-top:12px;padding:8px 12px;border:1px solid #26334d;border-radius:10px;background:#0d1424;color:#b7c2dc;font-size:11px}
   @media(max-width:620px){.wrap{padding:20px 12px 40px}.hero{padding:19px}.hero h2{font-size:23px}.endpoint-list{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:10px}.stat b{font-size:18px}.top{align-items:flex-start}.live{font-size:10px}}
-  </style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="logo">H</div><div><h1>HUY API HUB</h1><div class="sub">Unified Gateway · 10 Python Providers + LC79 + BetVIP</div></div></div><div class="live">● AUTO MONITOR</div></header>
-  <div class="hero"><div class="eyebrow">API MANAGEMENT</div><h2>All endpoints. One gateway.</h2><p>Chọn endpoint để mở JSON trực tiếp. Các dịch vụ được giám sát tiến trình và tự khởi động lại nếu bị dừng.</p><div class="stats"><div class="stat"><b>12</b><span>Nhóm hệ thống</span></div><div class="stat"><b>${endpoints.length}</b><span>Endpoints</span></div><div class="stat"><b>24/7*</b><span>Process monitor</span></div></div><div class="status" id="status">Đang kiểm tra dịch vụ...</div></div>
+  </style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="logo">H</div><div><h1>HUY API HUB</h1><div class="sub">Unified Gateway · 12 Game Systems</div></div></div><div class="live">● AUTO MONITOR</div></header>
+  <div class="hero"><div class="eyebrow">API MANAGEMENT</div><h2>All endpoints. One gateway.</h2><p>Chọn endpoint để mở JSON trực tiếp. Các dịch vụ được giám sát tiến trình và tự khởi động lại nếu bị dừng.</p><div class="stats"><div class="stat"><b>12</b><span>Hệ thống</span></div><div class="stat"><b>${endpoints.length}</b><span>Endpoints</span></div><div class="stat"><b>24/7*</b><span>Process monitor</span></div></div><div class="status" id="status">Đang kiểm tra dịch vụ...</div></div>
   ${cards}<div class="bottom">HUY API HUB · Health: <a style="color:#a99aff" href="/health">/health</a> · Status: <a style="color:#a99aff" href="/api/hub/status">/api/hub/status</a><br>*Thời gian hoạt động phụ thuộc nhà cung cấp hosting.</div></main><script>
   async function refresh(){try{const r=await fetch('/api/hub/status');const j=await r.json();const rows=Object.entries(j.services||{}).map(([n,v])=>n+': '+v.health.status);document.getElementById('status').textContent=rows.join(' · ')}catch(e){document.getElementById('status').textContent='Không lấy được trạng thái'}}refresh();setInterval(refresh,20000);
   </script></body></html>`);
